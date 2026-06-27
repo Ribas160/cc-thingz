@@ -237,26 +237,33 @@ on run argv
     set sentinel to item 3 of argv
     set cmd to quoted form of launchScript & " " & quoted form of sentinel
     tell application id "com.googlecode.iterm2"
+        set targetSession to missing value
         repeat with w in windows
             repeat with t in tabs of w
                 repeat with s in sessions of t
                     if id of s is targetId then
-                        set colCount to columns of s
-                        set rowCount to rows of s
-                        tell s
-                            if colCount >= 160 and colCount > (rowCount * 2) then
-                                set newSession to split vertically with same profile command cmd
-                            else
-                                set newSession to split horizontally with same profile command cmd
-                            end if
-                        end tell
-                        return id of newSession
+                        set targetSession to s
+                        exit repeat
                     end if
                 end repeat
+                if targetSession is not missing value then exit repeat
             end repeat
+            if targetSession is not missing value then exit repeat
         end repeat
+        if targetSession is missing value then
+            set targetSession to current session of current tab of front window
+        end if
+        set colCount to columns of targetSession
+        set rowCount to rows of targetSession
+        tell targetSession
+            if colCount >= 160 and colCount > (rowCount * 2) then
+                set newSession to split vertically with same profile command cmd
+            else
+                set newSession to split horizontally with same profile command cmd
+            end if
+        end tell
+        return id of newSession
     end tell
-    error "session not found: " & targetId
 end run
 APPLESCRIPT
     ) || {
